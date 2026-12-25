@@ -15,6 +15,15 @@ if (!process.env.VERCEL_URL?.trim()) {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    serverComponentsExternalPackages: ["node:sqlite"],
+  },
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+      config.externals = [...(config.externals || []), "node:sqlite"];
+    }
+    return config;
+  },
   images: {
     remotePatterns: [
       {

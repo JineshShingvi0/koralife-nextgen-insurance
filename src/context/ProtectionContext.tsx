@@ -17,10 +17,13 @@ import {
   type ProtectionCalculation,
   type UserProtectionProfile,
 } from "@/lib/insuranceData";
+import type { SafeUserAccount } from "@/lib/db";
 
 const STORAGE_KEY = "koralife_draft_profile_v1";
 
 interface ProtectionContextValue {
+  account: SafeUserAccount | null;
+  setAccount: (next: SafeUserAccount | null) => void;
   currency: CurrencyCode;
   setCurrency: (c: CurrencyCode) => void;
   age: number;
@@ -47,6 +50,7 @@ interface ProtectionContextValue {
   calculation: ProtectionCalculation;
   saving: boolean;
   savedMessage: string | null;
+  saveError: string | null;
   clearSavedMessage: () => void;
   persistProfile: (overrides?: Partial<UserProtectionProfile>) => Promise<void>;
   dailyCheckIn: () => void;
@@ -59,6 +63,7 @@ const ProtectionContext = createContext<ProtectionContextValue | null>(null);
 export function ProtectionProvider({ children }: { children: ReactNode }) {
   const { status } = useSession();
   const [signInOpen, setSignInOpen] = useState(false);
+  const [account, setAccount] = useState<SafeUserAccount | null>(null);
 
   const [currency, setCurrencyState] = useState<CurrencyCode>("USD");
   const [age, setAge] = useState(25);
@@ -83,6 +88,7 @@ export function ProtectionProvider({ children }: { children: ReactNode }) {
   const [lastCheckInDate, setLastCheckInDate] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   // Restore local draft on client mount so state stays synced across page switches
@@ -144,25 +150,38 @@ export function ProtectionProvider({ children }: { children: ReactNode }) {
     nominees,
   ]);
 
-  // Load saved profile from backend vault when authenticated with Google
+  // Load saved profile & account verification state from SQLite when authenticated
   useEffect(() => {
-    if (status !== "authenticated") return;
+    if (status !== "authenticated") {
+      setAccount(null);
+      return;
+    }
     fetch("/api/profile")
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { profile?: UserProtectionProfile } | null) => {
-        if (!data?.profile) return;
-        const p = data.profile;
-        setCurrencyState(p.currency);
-        setAge(p.age);
-        setMonthlyIncome(p.monthlyIncome);
-        setDependentsSupport(p.dependentsSupport);
-        setTotalDebt(p.totalDebt);
-        setEnabledRiders(p.enabledRiders);
-        setNominees(p.nominees);
-        setWellnessStreakDays(p.wellnessStreakDays);
-        setProtectionCredits(p.protectionCredits);
-        setLastCheckInDate(p.lastCheckInDate);
-      })
+      .then(
+        (
+          data: {
+            profile?: UserProtectionProfile;
+            account?: SafeUserAccount;
+          } | null
+        ) => {
+          if (data?.account) {
+            setAccount(data.account);
+          }
+          if (!data?.profile) return;
+          const p = data.profile;
+          setCurrencyState(p.currency);
+          setAge(p.age);
+          setMonthlyIncome(p.monthlyIncome);
+          setDependentsSupport(p.dependentsSupport);
+          setTotalDebt(p.totalDebt);
+          setEnabledRiders(p.enabledRiders);
+          setNominees(p.nominees);
+          setWellnessStreakDays(p.wellnessStreakDays);
+          setProtectionCredits(p.protectionCredits);
+          setLastCheckInDate(p.lastCheckInDate);
+        }
+      )
       .catch(() => {});
   }, [status]);
 
@@ -212,6 +231,7 @@ export function ProtectionProvider({ children }: { children: ReactNode }) {
       }
       setSaving(true);
       setSavedMessage(null);
+      setSaveError(null);
       try {
         const res = await fetch("/api/profile", {
           method: "PUT",
@@ -230,8 +250,15 @@ export function ProtectionProvider({ children }: { children: ReactNode }) {
             ...overrides,
           }),
         });
+        const data = (await res.json()) as {
+          error?: string;
+          account?: SafeUserAccount;
+        };
+        if (data.account) setAccount(data.account);
         if (res.ok) {
-          setSavedMessage("Saved to your Google Protection Vault.");
+          setSavedMessage("Saved to your Protection Vault.");
+        } else {
+          setSaveError(data.error || "Unable to save plan.");
         }
       } finally {
         setSaving(false);
@@ -294,6 +321,8 @@ export function ProtectionProvider({ children }: { children: ReactNode }) {
   return (
     <ProtectionContext.Provider
       value={{
+        account,
+        setAccount,
         currency,
         setCurrency,
         age,
@@ -315,6 +344,7 @@ export function ProtectionProvider({ children }: { children: ReactNode }) {
         calculation,
         saving,
         savedMessage,
+        saveError,
         clearSavedMessage,
         persistProfile,
         dailyCheckIn,

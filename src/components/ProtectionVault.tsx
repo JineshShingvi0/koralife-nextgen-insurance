@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { signOut, useSession } from "next-auth/react";
 import {
+  AlertCircle,
   Award,
   CheckCircle2,
   Flame,
@@ -17,10 +18,13 @@ import {
 } from "lucide-react";
 import { useProtection } from "@/context/ProtectionContext";
 import { formatMoney, type Nominee } from "@/lib/insuranceData";
+import { AgeConsentCard } from "./AgeConsentCard";
 
 export function ProtectionVault() {
   const { data: session } = useSession();
   const {
+    account,
+    setAccount,
     currency,
     calculation,
     enabledRiders,
@@ -33,6 +37,7 @@ export function ProtectionVault() {
     persistProfile,
     saving,
     savedMessage,
+    saveError,
     setSignInOpen,
   } = useProtection();
 
@@ -68,6 +73,12 @@ export function ProtectionVault() {
   const todayKey = new Date().toISOString().slice(0, 10);
   const checkedInToday = lastCheckInDate === todayKey;
   const totalShare = nominees.reduce((sum, n) => sum + n.sharePercent, 0);
+
+  const minorBlocked = Boolean(
+    account?.ageVerified &&
+      account.isMinor &&
+      account.parentConsentStatus !== "approved"
+  );
 
   const readinessScore = Math.min(
     100,
@@ -131,11 +142,15 @@ export function ProtectionVault() {
           <button
             type="button"
             onClick={() => persistProfile()}
-            disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-60"
+            disabled={saving || minorBlocked}
+            className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50"
           >
             <Save className="h-3.5 w-3.5" />
-            {saving ? "Saving..." : "Save Plan to Vault"}
+            {saving
+              ? "Saving..."
+              : minorBlocked
+              ? "Parent Consent Needed"
+              : "Save Plan to Vault"}
           </button>
           <button
             type="button"
@@ -146,6 +161,15 @@ export function ProtectionVault() {
           </button>
         </div>
       </div>
+
+      <AgeConsentCard account={account} onUpdated={setAccount} />
+
+      {saveError && (
+        <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-800">
+          <AlertCircle className="h-4 w-4 text-rose-600" />
+          {saveError}
+        </div>
+      )}
 
       {savedMessage && (
         <div className="flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-semibold text-teal-900">

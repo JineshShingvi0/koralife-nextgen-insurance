@@ -1,8 +1,13 @@
 import type { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
+import { authenticatePasswordUser, upsertOAuthUser } from "./db";
+import { isValidEmail, normalizeEmail } from "./security";
 
-if (!process.env.NEXTAUTH_URL?.trim() && process.env.RENDER_EXTERNAL_URL?.trim()) {
+if (
+  !process.env.NEXTAUTH_URL?.trim() &&
+  process.env.RENDER_EXTERNAL_URL?.trim()
+) {
   process.env.NEXTAUTH_URL = process.env.RENDER_EXTERNAL_URL.trim();
 }
 
@@ -42,7 +47,34 @@ if (isGoogleOAuthConfigured()) {
   );
 }
 
-// Instant local demo sign-in fallback when Google OAuth keys are not yet populated in .env.local
+// Email + salted scrypt password login backed by SQLite users table
+providers.push(
+  CredentialsProvider({
+    id: "credentials",
+    name: "Email & Password",
+    credentials: {
+      email: { label: "Email", type: "email" },
+      password: { label: "Password", type: "password" },
+    },
+    async authorize(credentials) {
+      const rawEmail = credentials?.email ?? "";
+      const password = credentials?.password ?? "";
+      if (!isValidEmail(rawEmail) || !password) return null;
+
+      const user = authenticatePasswordUser(rawEmail, password);
+      if (!user) return null;
+
+      return {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        image: user.image ?? undefined,
+      };
+    },
+  })
+);
+
+// Instant local demo sign-in fallback when Google OAuth keys are not yet populated
 providers.push(
   CredentialsProvider({
     id: "google-demo",
@@ -52,16 +84,24 @@ providers.push(
       email: { label: "Google Email", type: "email" },
     },
     async authorize(credentials) {
-      const email =
-        credentials?.email?.trim().toLowerCase() || "alex.rivera@gmail.com";
+      const email = normalizeEmail(
+        credentials?.email || "alex.rivera@gmail.com"
+      );
+      if (!isValidEmail(email)) return null;
       const name = credentials?.name?.trim() || "Alex Rivera";
-      return {
-        id: `demo-${email}`,
-        name,
+      const account = upsertOAuthUser({
         email,
+        name,
         image: `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(
           email
         )}`,
+        authProvider: "google-demo",
+      });
+      return {
+        id: account.id,
+        name: account.name,
+        email: account.email,
+        image: account.image ?? undefined,
       };
     },
   })
@@ -108,6 +148,17 @@ export const authOptions: NextAuthOptions = {
     strategy: "jwt",
   },
   callbacks: {
+    async signIn({ user, account }) {
+      if (account?.provider === "google" && user.email) {
+        upsertOAuthUser({
+          email: user.email,
+          name: user.name || "Google Member",
+          image: user.image ?? undefined,
+          authProvider: "google",
+        });
+      }
+      return true;
+    },
     async jwt({ token, user, account }) {
       if (user) {
         token.email = user.email;

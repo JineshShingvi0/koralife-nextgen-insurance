@@ -129,14 +129,24 @@ export function GapSimulator() {
         <div className="space-y-5 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm lg:col-span-7">
           <SliderField
             label="Your Age"
-            helper="Locking your health rate in your 20s lowers lifetime cost"
+            helper="Under 18? A parent/guardian consent form is required in Vault"
             valueDisplay={`${age} yrs`}
-            min={18}
+            min={13}
             max={45}
             step={1}
             value={age}
             onChange={setAge}
           />
+          {age < 18 && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+              <strong>Under 18 Notice:</strong> You can explore and simulate
+              freely, and a parent or legal guardian will complete consent in{" "}
+              <Link href="/vault" className="font-semibold underline">
+                Google Vault
+              </Link>{" "}
+              before saving a plan.
+            </div>
+          )}
 
           <SliderField
             label="Your Monthly Take-Home Income"
