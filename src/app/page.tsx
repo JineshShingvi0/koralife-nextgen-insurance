@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -87,6 +88,17 @@ export default function HomePage() {
           >
             <Lock className="h-4 w-4 text-teal-600" /> Open Google Vault
           </Link>
+        </div>
+
+        <div className="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50">
+          <Image
+            src="/assets/banner.png"
+            alt="KoraLife — Life protection built for your 20s and 30s"
+            width={1600}
+            height={900}
+            priority
+            className="h-auto w-full object-cover"
+          />
         </div>
 
         {/* Live Snapshot Strip */}

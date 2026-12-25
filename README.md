@@ -1,4 +1,6 @@
-# KoraLife — Living Protection for the Next Generation
+![KoraLife — Life Protection Built for Your 20s and 30s](./assets/banner.png)
+
+# <img src="./assets/logokora.png" alt="KoraLife Logo" width="32" align="absmiddle" /> KoraLife — Living Protection for the Next Generation
 
 > **Making today's young generation understand, trust, and actually value life insurance.**
 

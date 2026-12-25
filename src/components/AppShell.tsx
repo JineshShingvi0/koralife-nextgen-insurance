@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -10,7 +11,6 @@ import {
   Home,
   Languages,
   Lock,
-  Shield,
   Zap,
 } from "lucide-react";
 import { useProtection } from "@/context/ProtectionContext";
@@ -77,9 +77,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             href="/"
             className="flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
-              <Shield className="h-5 w-5" />
-            </div>
+            <Image
+              src="/assets/logokora.png"
+              alt="KoraLife logo"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-xl border border-zinc-200 bg-white object-contain p-0.5 shadow-sm"
+            />
             <div>
               <span className="text-base font-bold tracking-tight text-zinc-900">
                 KoraLife
