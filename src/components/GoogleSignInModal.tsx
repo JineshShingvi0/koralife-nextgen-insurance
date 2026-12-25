@@ -27,6 +27,20 @@ export function GoogleSignInModal({ open, onClose }: GoogleSignInModalProps) {
   const [demoEmail, setDemoEmail] = useState("alex.rivera@gmail.com");
   const [loading, setLoading] = useState(false);
   const [showSetup, setShowSetup] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const err = params.get("error");
+    if (err) {
+      setAuthError(
+        err === "OAuthCallback"
+          ? "Google sign-in session expired or cookies were blocked. Please try again in a normal browser tab."
+          : `Google sign-in returned: ${err}. Please try again.`
+      );
+    }
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -86,6 +100,12 @@ export function GoogleSignInModal({ open, onClose }: GoogleSignInModalProps) {
             </p>
           </div>
         </div>
+
+        {authError && (
+          <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+            {authError}
+          </div>
+        )}
 
         {googleConfigured ? (
           <div className="space-y-4">

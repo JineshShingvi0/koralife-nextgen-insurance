@@ -2,6 +2,18 @@ import type { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 
+if (!process.env.NEXTAUTH_URL?.trim() && process.env.RENDER_EXTERNAL_URL?.trim()) {
+  process.env.NEXTAUTH_URL = process.env.RENDER_EXTERNAL_URL.trim();
+}
+
+const resolvedAuthUrl =
+  process.env.NEXTAUTH_URL?.trim() ||
+  process.env.RENDER_EXTERNAL_URL?.trim() ||
+  "http://localhost:3000";
+
+const useSecureCookies = resolvedAuthUrl.startsWith("https://");
+const cookiePrefix = useSecureCookies ? "__Secure-" : "";
+
 export function isGoogleOAuthConfigured(): boolean {
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim() ?? "";
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "";
@@ -60,6 +72,38 @@ export const authOptions: NextAuthOptions = {
   secret:
     process.env.NEXTAUTH_SECRET ||
     "koralife-local-dev-secret-change-in-production-9f8e7d6c5b4a",
+  useSecureCookies,
+  cookies: {
+    callbackUrl: {
+      name: `${cookiePrefix}next-auth.callback-url`,
+      options: {
+        httpOnly: true,
+        sameSite: useSecureCookies ? "none" : "lax",
+        path: "/",
+        secure: useSecureCookies,
+      },
+    },
+    pkceCodeVerifier: {
+      name: `${cookiePrefix}next-auth.pkce.code_verifier`,
+      options: {
+        httpOnly: true,
+        sameSite: useSecureCookies ? "none" : "lax",
+        path: "/",
+        secure: useSecureCookies,
+        maxAge: 60 * 15,
+      },
+    },
+    state: {
+      name: `${cookiePrefix}next-auth.state`,
+      options: {
+        httpOnly: true,
+        sameSite: useSecureCookies ? "none" : "lax",
+        path: "/",
+        secure: useSecureCookies,
+        maxAge: 60 * 15,
+      },
+    },
+  },
   session: {
     strategy: "jwt",
   },
