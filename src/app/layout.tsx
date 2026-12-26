@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import { AppShell } from "@/components/AppShell";
@@ -10,11 +10,34 @@ const siteUrl =
     ? process.env.NEXTAUTH_URL.trim()
     : "https://koralife-nextgen-insurance.onrender.com");
 
+export const viewport: Viewport = {
+  themeColor: "#0D9488",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "KoraLife — Simple Protection for the Next Generation",
   description:
     "Protect your monthly paycheck, student loans, and parents while you live—with plain-English rules, an 8-language voice guide, and Google Vault.",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      {
+        url: "/icons/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "KoraLife",
+  },
   openGraph: {
     title: "KoraLife — Life Protection Built for Your 20s and 30s",
     description:

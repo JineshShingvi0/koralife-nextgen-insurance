@@ -16,6 +16,7 @@ import {
 import { useProtection } from "@/context/ProtectionContext";
 import { formatMoney } from "@/lib/insuranceData";
 import { GoogleSignInModal } from "./GoogleSignInModal";
+import { InstallAppButton } from "./InstallAppButton";
 
 const NAV_ITEMS = [
   { href: "/", label: "Overview", icon: Home, subtitle: "Start here" },
@@ -135,6 +136,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
 
             {/* Google Account Button */}
+            <InstallAppButton variant="header" />
+
             {session?.user ? (
               <Link
                 href="/vault"
@@ -219,6 +222,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
               );
             })}
+            <div className="pt-2">
+              <InstallAppButton variant="sidebar" />
+            </div>
           </nav>
         </aside>
 
