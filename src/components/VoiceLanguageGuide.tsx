@@ -7,7 +7,6 @@ import {
   Bot,
   CheckCircle2,
   Globe,
-  KeyRound,
   Languages,
   Loader2,
   Lock,
@@ -50,7 +49,6 @@ export function VoiceLanguageGuide() {
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
 
   const [geminiConfigured, setGeminiConfigured] = useState<boolean>(false);
-  const [showGeminiSetup, setShowGeminiSetup] = useState<boolean>(false);
 
   const [customPrompt, setCustomPrompt] = useState<string>("");
   const [explaining, setExplaining] = useState<boolean>(false);
@@ -163,7 +161,7 @@ export function VoiceLanguageGuide() {
 
       if (shouldUsePhoneticFallback) {
         setVoiceNote(
-          `Your device has no built-in ${selectedLang.label} voice pack, so Kora is playing phonetic narration. Add a free GEMINI_API_KEY for native ${selectedLang.label} AI speech.`
+          `Your device has no built-in ${selectedLang.label} voice pack, so Kora is playing phonetic narration.`
         );
       } else {
         setVoiceNote(null);
@@ -327,20 +325,11 @@ export function VoiceLanguageGuide() {
                 <Languages className="h-3.5 w-3.5 text-teal-600" />
                 Speaks Your Language
               </span>
-              {geminiConfigured ? (
+              {geminiConfigured && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
                   <Sparkles className="h-3.5 w-3.5 text-emerald-600" /> Gemini
-                  Free AI + Voice Active
+                  AI Voice
                 </span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setShowGeminiSetup((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
-                >
-                  <KeyRound className="h-3.5 w-3.5 text-amber-600" />
-                  Add Free Gemini Key for Native Voice
-                </button>
               )}
             </div>
             <h1 className="mt-3 text-2xl font-bold tracking-tight text-zinc-900">
@@ -389,36 +378,6 @@ export function VoiceLanguageGuide() {
             </button>
           </div>
         </div>
-
-        {showGeminiSetup && !geminiConfigured && (
-          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
-            <p className="font-bold">
-              Enable 100% Free Google Gemini AI &amp; Native Multilingual Voice:
-            </p>
-            <ol className="mt-1.5 list-inside list-decimal space-y-1 text-amber-900">
-              <li>
-                Create a free API key at{" "}
-                <a
-                  href="https://aistudio.google.com/apikey"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold underline"
-                >
-                  aistudio.google.com/apikey
-                </a>
-                .
-              </li>
-              <li>
-                Add{" "}
-                <code className="rounded bg-white px-1.5 py-0.5 font-semibold">
-                  GEMINI_API_KEY=your_key
-                </code>{" "}
-                to your <code className="bg-white px-1">.env.local</code> or
-                Render Environment Variables and restart/redeploy.
-              </li>
-            </ol>
-          </div>
-        )}
 
         {voiceNote && (
           <div className="mt-4 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs text-teal-900">
